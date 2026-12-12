@@ -1,16 +1,18 @@
 SWAT HASAN PRINCE WEBSITE UPDATE
 
-Files:
-- assets/profile-photo.jpg: homepage portrait photograph.
-- index.html: rebuilt responsive website with Midnight Petrol & Burnt Copper palette, subtle Ink Plum accents in The Unwritten Chapters, navigation tabs, email links, social links, His Story, IDLC career section, and expandable future chapter.
-- sitemap.xml: homepage sitemap with last-modified date.
-- robots.txt: allows crawling and points Google to the sitemap.
+Files to upload directly into the ROOT of your GitHub repository:
+- index.html
+- sitemap.xml
+- robots.txt
+- profile-photo.jpg (your homepage portrait)
+
+IMPORTANT: No assets folder is needed. The HTML now loads profile-photo.jpg directly from the repository root.
 
 HOW TO DEPLOY:
-1. Open the GitHub repository: https://github.com/swathasanprince/swathasanprince.github.io
-2. Upload/replace index.html, sitemap.xml and robots.txt in the repository root, and upload the assets folder containing profile-photo.jpg.
+1. Open https://github.com/swathasanprince/swathasanprince.github.io
+2. Upload/replace index.html, sitemap.xml, robots.txt and profile-photo.jpg directly in the repository root.
 3. Commit the changes to the main branch.
 4. Wait for GitHub Pages to deploy, then check https://swathasanprince.github.io/.
-5. In Google Search Console, inspect the homepage and request indexing once after the new version is live.
+5. After the updated page is live, inspect the homepage in Google Search Console and request indexing once.
 
-No external JavaScript libraries or fonts are required. The page is self-contained.
+The navigation labels are Home, His Story, Professional Journey and The Unwritten Chapters. The full stop after your name has been removed.
