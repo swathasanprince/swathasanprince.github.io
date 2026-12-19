@@ -45,6 +45,7 @@ if(exchangeForm){
   document.body.appendChild(post);
   sending=true;
   status.textContent='Sending your recommendation…';
+  post.submit();
   frame.addEventListener('load',()=>{
    if(!sending)return;
    sending=false;
@@ -53,7 +54,6 @@ if(exchangeForm){
    post.remove();
    frame.remove();
   },{once:true});
-  post.submit();
   setTimeout(()=>{
    if(sending){
     sending=false;
