@@ -186,3 +186,5 @@ body.has-pointer #pointerGlow{opacity:1}
 @media(max-width:980px){.nav{gap:20px}.nav>a{font-size:9px}.exchange-layout{gap:55px}.exchange-cover,.exchange-cover-inner{min-height:570px}}
 @media(max-width:700px){.top{height:68px}.nav{gap:0}.nav>a{font-size:10px}.chapter-grid-four .chapter:nth-child(n){grid-column:span 12;min-height:245px}.home-social{gap:19px}.exchange-cover,.exchange-cover-inner{min-height:510px}.exchange-cover h1{font-size:clamp(80px,19vw,135px)}.exchange-cover:after{width:75vw;right:-28%;top:12%}.exchange-orbit{width:60vw;right:2%;top:14%}.exchange-cover-bottom{flex-direction:column;margin-top:45px}.exchange-stage{padding:75px 0 90px;background:#f0e9dc}.exchange-layout{grid-template-columns:1fr;gap:38px}.exchange-bigmark{font-size:135px;margin:35px 0 20px}.exchange-aside p{max-width:420px}.exchange-form-grid{grid-template-columns:1fr;gap:0}.exchange-form{padding:25px 22px}.exchange-form-top{font-size:8px}.exchange-heading h2{font-size:62px}}
 @media(prefers-reduced-motion:reduce){.exchange-cover:before,.exchange-cover:after,.exchange-orbit{animation:none!important}}
+
+.hero-portrait:after{content:'ARCHIVE PORTRAIT / 001'}
