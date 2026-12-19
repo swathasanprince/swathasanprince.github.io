@@ -1,1 +1,6 @@
-const toggle=document.querySelector('.menu'),nav=document.querySelector('.nav');if(toggle)toggle.addEventListener('click',()=>{nav.classList.toggle('open');toggle.setAttribute('aria-expanded',nav.classList.contains('open'))});
+const toggle=document.querySelector('.menu'),nav=document.querySelector('.nav');if(toggle&&nav){toggle.addEventListener('click',()=>{nav.classList.toggle('open');toggle.setAttribute('aria-expanded',nav.classList.contains('open'))});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false')}))}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const items=document.querySelectorAll('.chapter,.card,.event,.prose>p');items.forEach((el,i)=>{el.style.setProperty('--order',i);el.classList.add('motion-item')});
+ const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}),{threshold:.12});items.forEach(el=>io.observe(el));
+ const portrait=document.querySelector('.hero-portrait');if(portrait&&matchMedia('(pointer:fine)').matches){portrait.addEventListener('pointermove',e=>{const r=portrait.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;portrait.style.transform='perspective(900px) rotateY('+x*3+'deg) rotateX('+(-y*3)+'deg)'});portrait.addEventListener('pointerleave',()=>portrait.style.transform='')}
+}
