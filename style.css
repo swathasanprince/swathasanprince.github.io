@@ -188,3 +188,19 @@ body.has-pointer #pointerGlow{opacity:1}
 @media(prefers-reduced-motion:reduce){.exchange-cover:before,.exchange-cover:after,.exchange-orbit{animation:none!important}}
 
 .hero-portrait:after{content:'ARCHIVE PORTRAIT / 001'}
+
+/* Readability and storytelling refinements */
+.page-inner .inner-opening{background:#e5ddca;color:#17201e;border:1px solid #c6a66c55;box-shadow:12px 12px 0 #c6a66c12}
+.page-inner .inner-opening h2{color:#17201e!important}
+.page-inner .inner-opening p{color:#343b34!important}
+.page-inner .inner-opening .meta{color:#8e4b32}
+.story-narrative>p{font-size:18px;line-height:2.02;color:#3b4039;margin-bottom:30px}
+.story-narrative>p:first-child:first-letter{float:left;font:82px/.78 var(--serif);color:var(--copper);padding:9px 12px 0 0}
+.story-narrative h2{margin-top:82px}
+.story-narrative .source-note{font:11px var(--mono);color:#77796e}
+.story-narrative .source-note a{color:var(--copper)}
+.story-scene{margin:65px 0;padding:35px 40px;background:#17201e;color:#eee8da;position:relative;overflow:hidden}
+.story-scene:after{content:'THE THREAD';position:absolute;right:-8px;bottom:-34px;font:80px var(--serif);color:#ffffff0b}
+.story-scene .eyebrow{color:#d47b53}
+.story-scene p{font:clamp(24px,3vw,38px)/1.35 var(--serif);color:#eee8da;margin:24px 0 0;max-width:750px}
+.page-story .timeline{display:none}
