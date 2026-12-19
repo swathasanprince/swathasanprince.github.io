@@ -204,8 +204,3 @@ body.has-pointer #pointerGlow{opacity:1}
 .story-scene .eyebrow{color:#d47b53}
 .story-scene p{font:clamp(24px,3vw,38px)/1.35 var(--serif);color:#eee8da;margin:24px 0 0;max-width:750px}
 .page-story .timeline{display:none}
-
-/* Google Forms integration for The Exchange */
-.exchange-google-form{background:#fff;border:1px solid #d8d0bf;box-shadow:18px 18px 0 #a954362b;min-height:900px;overflow:hidden}
-.exchange-google-form iframe{display:block;width:100%;height:1120px;border:0;background:#fff}
-@media(max-width:700px){.exchange-google-form{min-height:1050px}.exchange-google-form iframe{height:1250px}}
