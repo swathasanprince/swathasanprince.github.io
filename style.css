@@ -342,3 +342,66 @@ h1,h2,h3,.brand,.pull,.chapter h3,.page-next strong{font-family:var(--serif)}
  .prose h2{font-size:clamp(34px,8vw,48px)}
  .pull{font-size:clamp(27px,6.8vw,40px)}
 }
+
+
+
+/* FINAL READABILITY + OVERLAP REPAIR */
+:root{
+  --serif:'Libre Baskerville',Georgia,serif;
+  --sans:'Source Sans 3',Arial,sans-serif;
+}
+html{overflow-x:hidden}
+h1,h2,h3,.brand,.pull,.chapter h3,.page-next strong{overflow-wrap:normal;word-break:normal}
+.hero h1{
+  font-size:clamp(64px,9.2vw,136px)!important;
+  line-height:1.02!important;letter-spacing:-.065em;
+}
+.hero h1 em{padding-top:.04em;padding-bottom:.08em}
+.index-head h2{font-size:clamp(48px,6.8vw,94px)!important;line-height:1.02!important}
+.page-hero h1{
+  font-size:clamp(54px,8.1vw,116px)!important;
+  line-height:1.08!important;letter-spacing:-.055em;
+}
+.prose h2{font-size:clamp(32px,4.2vw,54px)!important;line-height:1.2!important;letter-spacing:-.035em}
+.prose h3{font-size:clamp(25px,2.5vw,30px)!important;line-height:1.25!important}
+.pull{font-size:clamp(25px,3.2vw,43px)!important;line-height:1.25!important}
+.chapter h3{font-size:clamp(27px,3.25vw,43px)!important;line-height:1.12!important;letter-spacing:-.035em}
+.chapter p{line-height:1.55!important}
+.card h3{font-size:clamp(27px,3.2vw,40px)!important;line-height:1.16!important;margin-top:38px}
+.card p{line-height:1.65!important}
+.page-next strong{font-size:clamp(23px,2.4vw,30px)!important;line-height:1.25!important}
+.exchange-cover h1{font-size:clamp(72px,12vw,160px)!important;line-height:1.04!important}
+.exchange-heading h2{font-size:clamp(43px,5.8vw,76px)!important;line-height:1.12!important}
+.story-scene{
+  background:#182733!important;color:#F7F4EC!important;
+  padding:clamp(25px,4vw,42px)!important;
+}
+.story-scene .eyebrow{color:#E5A17F!important}
+.story-scene p{
+  color:#F7F4EC!important;
+  font:clamp(21px,2.5vw,31px)/1.5 var(--serif)!important;
+  text-shadow:none!important;
+  max-width:760px;position:relative;z-index:1;
+}
+.story-scene:after{color:#FFFFFF12!important}
+.paper-panel,.paper-panel p,.paper-panel h2{color:#F7F4EC!important}
+.paper-panel p{color:#E5E9EA!important;line-height:1.65!important}
+.page-story .paper-panel p,.page-story .paper-panel h2{color:#F7F4EC!important}
+.page-inner .inner-opening{background:#182733!important;color:#F7F4EC!important}
+.page-inner .inner-opening h2{color:#F7F4EC!important}
+.page-inner .inner-opening p{color:#E5E9EA!important}
+.page-inner .inner-opening .meta{color:#E5A17F!important}
+@media(max-width:700px){
+  .hero h1{font-size:clamp(58px,14vw,94px)!important;line-height:1.08!important}
+  .index-head h2{font-size:clamp(46px,12vw,62px)!important;line-height:1.08!important}
+  .page-hero h1{font-size:clamp(43px,11vw,72px)!important;line-height:1.12!important}
+  .prose h2{font-size:clamp(29px,7.5vw,39px)!important;line-height:1.22!important;margin-top:48px}
+  .prose h3{font-size:25px!important;line-height:1.25!important}
+  .pull{font-size:clamp(23px,6vw,32px)!important;line-height:1.28!important;padding-left:20px}
+  .chapter h3{font-size:clamp(26px,7vw,35px)!important;line-height:1.16!important}
+  .card h3{font-size:30px!important;line-height:1.2!important;margin-top:30px}
+  .exchange-cover h1{font-size:clamp(64px,16vw,105px)!important;line-height:1.08!important}
+  .exchange-heading h2{font-size:clamp(39px,10vw,54px)!important;line-height:1.14!important}
+  .story-scene{padding:25px 22px!important;margin:42px 0!important}
+  .story-scene p{font-size:21px!important;line-height:1.5!important}
+}
