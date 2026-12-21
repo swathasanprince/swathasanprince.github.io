@@ -38,3 +38,16 @@ body.page-inner .inner-opening p{color:#E5E9EA!important}
 body.page-story .story-narrative .story-scene{margin:40px 0!important;padding:23px 20px!important}
 body.page-story .story-narrative .story-scene p{font-size:18px!important;line-height:1.62!important}
 }
+
+/* The Exchange: a small stack of discoveries, passed from one person to another. */
+body.page-exchange .exchange-emblem{height:260px;width:min(100%,290px);margin:52px 0 45px;position:relative;display:flex;align-items:center;justify-content:center}
+body.page-exchange .exchange-emblem:before{content:"";position:absolute;width:190px;height:190px;border:1px solid #a9543655;border-radius:50%;box-shadow:0 0 0 18px #a9543609,0 0 0 38px #a9543606}
+body.page-exchange .exchange-card{position:absolute;width:142px;height:178px;border:1px solid #a9543670;background:#e8dfce;box-shadow:8px 12px 24px #17201e12}
+body.page-exchange .exchange-card-back{transform:translate(-25px,-4px) rotate(-13deg);background:#d6c5aa}
+body.page-exchange .exchange-card-mid{transform:translate(17px,-1px) rotate(10deg);background:#f2eadc}
+body.page-exchange .exchange-card-front{transform:translate(-2px,4px) rotate(-2deg);padding:31px 22px;display:flex;flex-direction:column;gap:13px;justify-content:center}
+body.page-exchange .exchange-card-front:before{content:"A GOOD FIND";font:9px var(--mono);letter-spacing:.13em;color:#8b533b;margin-bottom:5px}
+body.page-exchange .exchange-card-front i{display:block;height:1px;background:#a9543666;width:100%}
+body.page-exchange .exchange-card-front i:nth-child(3){width:68%}
+body.page-exchange .exchange-emblem-star{position:absolute;right:13px;top:15px;color:#a95436;font:30px/1 var(--serif);z-index:2}
+@media(max-width:700px){body.page-exchange .exchange-emblem{height:205px;width:230px;margin:35px 0 30px}body.page-exchange .exchange-emblem:before{width:155px;height:155px}body.page-exchange .exchange-card{width:116px;height:145px}body.page-exchange .exchange-card-front{padding:24px 18px;gap:11px}body.page-exchange .exchange-emblem-star{right:7px;top:7px}}
