@@ -46,7 +46,7 @@ body.page-exchange .exchange-card{position:absolute;width:142px;height:178px;bor
 body.page-exchange .exchange-card-back{transform:translate(-25px,-4px) rotate(-13deg);background:#d6c5aa}
 body.page-exchange .exchange-card-mid{transform:translate(17px,-1px) rotate(10deg);background:#f2eadc}
 body.page-exchange .exchange-card-front{transform:translate(-2px,4px) rotate(-2deg);padding:31px 22px;display:flex;flex-direction:column;gap:13px;justify-content:center}
-body.page-exchange .exchange-card-front:before{content:"A GOOD FIND";font:9px var(--mono);letter-spacing:.13em;color:#8b533b;margin-bottom:5px}
+body.page-exchange .exchange-card-front:before{content:none}
 body.page-exchange .exchange-card-front i{display:block;height:1px;background:#a9543666;width:100%}
 body.page-exchange .exchange-card-front i:nth-child(3){width:68%}
 body.page-exchange .exchange-emblem-star{position:absolute;right:13px;top:15px;color:#a95436;font:30px/1 var(--serif);z-index:2}
