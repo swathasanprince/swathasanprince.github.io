@@ -243,3 +243,48 @@ body.page-exchange .exchange-emblem-star{position:absolute;right:13px;top:15px;c
     font-size: 7px !important;
   }
 }
+
+
+/* Keep the shared navigation readable on every page, including dark-theme pages. */
+.page-inner .top:before,
+.page-unwritten .top:before,
+.page-exchange .top:before {
+  background: rgba(248,247,242,.98) !important;
+  border-bottom: 1px solid #26343a30 !important;
+}
+.page-inner .top,
+.page-unwritten .top,
+.page-exchange .top {
+  border-bottom-color: #26343a30 !important;
+}
+.page-inner .brand,
+.page-inner .nav>a,
+.page-unwritten .brand,
+.page-unwritten .nav>a,
+.page-exchange .brand,
+.page-exchange .nav>a {
+  color: #17201e !important;
+}
+.page-inner .brand span,
+.page-unwritten .brand span,
+.page-exchange .brand span { color: #a95436 !important; }
+.page-inner .nav>a:hover,
+.page-inner .nav>a[aria-current="page"],
+.page-unwritten .nav>a:hover,
+.page-unwritten .nav>a[aria-current="page"],
+.page-exchange .nav>a:hover,
+.page-exchange .nav>a[aria-current="page"] { color: #a95436 !important; }
+.page-inner .menu,
+.page-unwritten .menu,
+.page-exchange .menu { color: #17201e !important; }
+@media (max-width: 1100px) {
+  .page-inner .nav,
+  .page-unwritten .nav,
+  .page-exchange .nav {
+    background: #f4f1e9 !important;
+    border-bottom: 1px solid #26343a30 !important;
+  }
+  .page-inner .nav>a,
+  .page-unwritten .nav>a,
+  .page-exchange .nav>a { color: #17201e !important; }
+}
