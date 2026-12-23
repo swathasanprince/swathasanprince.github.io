@@ -1,4 +1,4 @@
-undefinedname: Identity reference file integrity
+name: Identity reference file integrity
 
 on:
   push:
