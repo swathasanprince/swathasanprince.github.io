@@ -287,3 +287,11 @@ body.page-exchange .exchange-emblem-star{position:absolute;right:13px;top:15px;c
   .page-unwritten .nav>a,
   .page-exchange .nav>a { color: #17201e !important; }
 }
+
+/* Accessibility contrast adjustments: preserve layout and copy. */
+.page-home .hero .eyebrow{color:#A65F43!important}
+.page-home .index-section .eyebrow{color:#E5A17F!important}
+.page-home .chapter .num,.page-home .chapter p{opacity:1!important}
+.page-home .chapter:nth-child(2){color:#FFFFFF!important}
+.page-home .chapter:nth-child(7){background:#676E60!important;color:#FFFFFF!important}
+.foot a{color:#925037!important}
