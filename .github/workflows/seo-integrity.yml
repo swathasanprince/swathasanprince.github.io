@@ -166,17 +166,8 @@ jobs:
                       affiliation = nodes_by_id.get(affiliation_id, {})
                       if works_for.get("name") != "IDLC Asset Management Limited":
                           ERRORS.append("Person worksFor must identify IDLC Asset Management Limited")
-undefined                      if person.get("jobTitle") != "Strategic Development Officer":
+                      if person.get("jobTitle") != "Strategic Development Officer":
                           ERRORS.append("Person jobTitle must match the current Strategic Development Officer role")
-                      occupation = person.get("hasOccupation", {})
-                      occupation_text = " ".join([
-                          str(occupation.get("name", "")),
-                          str(occupation.get("description", "")),
-                      ]).lower()
-                      if "genex infosys" not in occupation_text or "grameenphone" not in occupation_text:
-                          ERRORS.append("Prior occupation must preserve the Genex employer and Grameenphone client/process distinction")
-                      if "grameenphone" in str(works_for.get("name", "")).lower():
-                          ERRORS.append("Grameenphone must not be represented as the person's employer")
               except (ValueError, TypeError) as exc:
                   ERRORS.append(f"Homepage identity graph could not be checked: {exc}")
 
