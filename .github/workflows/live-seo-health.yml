@@ -40,6 +40,7 @@ jobs:
                   self.in_title = False
                   self.canonical = []
                   self.robots = []
+                  self.meta = {}
                   self.jsonld = []
                   self.in_jsonld = False
                   self.script = []
@@ -49,8 +50,15 @@ jobs:
                       self.in_title = True
                   if tag == "link" and "canonical" in attrs.get("rel", "").lower().split():
                       self.canonical.append(attrs.get("href", ""))
-                  if tag == "meta" and attrs.get("name", "").lower() == "robots":
-                      self.robots.append(attrs.get("content", ""))
+                  if tag == "meta":
+                      name = attrs.get("name", "").lower()
+                      prop = attrs.get("property", "").lower()
+                      if name == "robots":
+                          self.robots.append(attrs.get("content", ""))
+                      if name:
+                          self.meta[name] = attrs.get("content", "")
+                      if prop:
+                          self.meta[prop] = attrs.get("content", "")
                   if tag == "script" and attrs.get("type", "").lower() == "application/ld+json":
                       self.in_jsonld = True
                       self.script = []
@@ -83,6 +91,26 @@ jobs:
                       ERRORS.append(f"{url}: title missing")
                   if audit.canonical != [url]:
                       ERRORS.append(f"{url}: canonical mismatch: {audit.canonical}")
+                  page_title = "".join(audit.title).strip()
+                  description = audit.meta.get("description", "").strip()
+                  if not description:
+                      ERRORS.append(f"{url}: meta description missing")
+                  if audit.meta.get("og:url") != url:
+                      ERRORS.append(f"{url}: Open Graph URL does not match canonical")
+                  if audit.meta.get("og:title") != page_title:
+                      ERRORS.append(f"{url}: Open Graph title does not match page title")
+                  if audit.meta.get("twitter:title") != page_title:
+                      ERRORS.append(f"{url}: Twitter title does not match page title")
+                  if audit.meta.get("og:description") != description:
+                      ERRORS.append(f"{url}: Open Graph description does not match meta description")
+                  if audit.meta.get("twitter:description") != description:
+                      ERRORS.append(f"{url}: Twitter description does not match meta description")
+                  og_image = audit.meta.get("og:image", "").strip()
+                  twitter_image = audit.meta.get("twitter:image", "").strip()
+                  if not og_image.startswith("https://"):
+                      ERRORS.append(f"{url}: Open Graph image must be an absolute HTTPS URL")
+                  if twitter_image != og_image:
+                      ERRORS.append(f"{url}: Twitter image does not match Open Graph image")
                   if any("noindex" in item.lower() for item in audit.robots):
                       ERRORS.append(f"{url}: noindex directive detected")
                   if not audit.jsonld:
