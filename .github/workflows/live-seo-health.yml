@@ -14,7 +14,7 @@ jobs:
   live-health:
     runs-on: ubuntu-latest
     steps:
-      - name: Check live canonical pages, sitemap, robots and identity reference
+      - name: Check live canonical pages, metadata, identity graph, sitemap, robots and identity reference
         run: |
           python - <<'PY'
           import json
@@ -122,6 +122,72 @@ jobs:
                           ERRORS.append(f"{url}: JSON-LD block {index} invalid: {exc}")
               except Exception as exc:
                   ERRORS.append(f"{url}: fetch failed: {exc}")
+
+          # Validate the live homepage identity graph, not just JSON syntax.
+          try:
+              status, homepage_body = get(BASE)
+              homepage_audit = Audit()
+              homepage_audit.feed(homepage_body)
+              nodes = []
+              for block in homepage_audit.jsonld:
+                  parsed = json.loads(block)
+                  if isinstance(parsed, dict) and isinstance(parsed.get("@graph"), list):
+                      nodes.extend(parsed["@graph"])
+                  elif isinstance(parsed, dict):
+                      nodes.append(parsed)
+
+              by_type = {}
+              for node in nodes:
+                  node_type = node.get("@type")
+                  if isinstance(node_type, str):
+                      by_type.setdefault(node_type, []).append(node)
+
+              people = by_type.get("Person", [])
+              if len(people) != 1:
+                  ERRORS.append(f"Homepage must contain exactly one Person node; found {len(people)}")
+              else:
+                  person = people[0]
+                  if person.get("name") != "Swat Hasan Prince":
+                      ERRORS.append("Homepage Person name is incorrect")
+                  if person.get("jobTitle") != "Strategic Development Officer":
+                      ERRORS.append("Homepage Person jobTitle is incorrect")
+                  if person.get("worksFor", {}).get("@id") != BASE + "#idlc-asset-management":
+                      ERRORS.append("Homepage Person worksFor must resolve to IDLC Asset Management")
+                  if person.get("affiliation", {}).get("@id") != BASE + "#genex-infosys":
+                      ERRORS.append("Homepage Person affiliation must resolve to Genex Infosys")
+                  same_as = person.get("sameAs", [])
+                  required_profiles = [
+                      "https://www.linkedin.com/in/swat-hasan-prince/",
+                      "https://www.facebook.com/swat.hasan.prince",
+                      "https://about.me/swat-hasan-prince",
+                      "https://github.com/swathasanprince",
+                  ]
+                  for profile_url in required_profiles:
+                      if profile_url not in same_as:
+                          ERRORS.append(f"Homepage Person sameAs is missing {profile_url}")
+                  occupations = person.get("hasOccupation", [])
+                  if isinstance(occupations, dict):
+                      occupations = [occupations]
+                  occupation_text = " ".join(
+                      str(item.get("description", "")) for item in occupations if isinstance(item, dict)
+                  )
+                  if "Genex Infosys Limited" not in occupation_text:
+                      ERRORS.append("Prior occupation must identify Genex Infosys Limited")
+                  if "Grameenphone customer service process" not in occupation_text:
+                      ERRORS.append("Prior occupation must identify the Grameenphone client process")
+                  if "Grameenphone" in str(person.get("worksFor", {})):
+                      ERRORS.append("Grameenphone must not be represented as the employer")
+
+              organizations = by_type.get("Organization", [])
+              orgs_by_id = {item.get("@id"): item for item in organizations}
+              idlc = orgs_by_id.get(BASE + "#idlc-asset-management")
+              genex = orgs_by_id.get(BASE + "#genex-infosys")
+              if not idlc or idlc.get("name") != "IDLC Asset Management Limited":
+                  ERRORS.append("IDLC Asset Management Organization node is missing or incorrect")
+              if not genex or genex.get("name") != "Genex Infosys PLC":
+                  ERRORS.append("Genex Infosys Organization node is missing or incorrect")
+          except Exception as exc:
+              ERRORS.append(f"Live homepage identity graph check failed: {exc}")
 
           try:
               status, sitemap = get(BASE + "sitemap.xml")
