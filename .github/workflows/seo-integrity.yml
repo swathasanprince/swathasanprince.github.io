@@ -21,7 +21,7 @@ jobs:
           python - <<'PY'
           import json
           import pathlib
-                    import sys
+          import sys
           import xml.etree.ElementTree as ET
           from datetime import date
           from html.parser import HTMLParser
