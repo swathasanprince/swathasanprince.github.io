@@ -1,0 +1,122 @@
+name: SEO integrity checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate structured data, canonicals and sitemap
+        run: |
+          python - <<'PY'
+          import json
+          import pathlib
+          import sys
+          import xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+
+          ROOT = pathlib.Path(".")
+          BASE = "https://swathasanprince.github.io/"
+          REQUIRED_PAGES = {
+              BASE,
+              BASE + "his-story.html",
+              BASE + "inner-frontier.html",
+              BASE + "unwritten-chapters.html",
+              BASE + "the-exchange.html",
+          }
+
+          class AuditParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.jsonld = []
+                  self.canonicals = []
+                  self.in_jsonld = False
+                  self.current_script = []
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag.lower() == "link" and "canonical" in attrs.get("rel", "").lower().split():
+                      self.canonicals.append(attrs.get("href", ""))
+                  if tag.lower() == "script" and attrs.get("type", "").lower() == "application/ld+json":
+                      self.in_jsonld = True
+                      self.current_script = []
+
+              def handle_data(self, data):
+                  if self.in_jsonld:
+                      self.current_script.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.in_jsonld:
+                      self.jsonld.append("".join(self.current_script))
+                      self.in_jsonld = False
+                      self.current_script = []
+
+          errors = []
+          html_files = sorted(ROOT.glob("*.html"))
+          for file in html_files:
+              parser = AuditParser()
+              parser.feed(file.read_text(encoding="utf-8"))
+              if file.name in {"index.html", "his-story.html", "inner-frontier.html", "unwritten-chapters.html", "the-exchange.html"}:
+                  if len(parser.canonicals) != 1:
+                      errors.append(f"{file}: expected exactly one canonical URL, found {len(parser.canonicals)}")
+              for index, block in enumerate(parser.jsonld, 1):
+                  try:
+                      json.loads(block)
+                  except json.JSONDecodeError as exc:
+                      errors.append(f"{file}: JSON-LD block {index} is invalid: {exc}")
+
+          home = AuditParser()
+          home.feed((ROOT / "index.html").read_text(encoding="utf-8"))
+          graph = []
+          if home.jsonld:
+              try:
+                  data = json.loads(home.jsonld[0])
+                  graph = data.get("@graph", [])
+              except Exception:
+                  pass
+          types = {node.get("@type") for node in graph if isinstance(node, dict)}
+          person = next((node for node in graph if isinstance(node, dict) and node.get("@type") == "Person"), None)
+          for required_type in {"WebSite", "ProfilePage", "Person"}:
+              if required_type not in types:
+                  errors.append(f"Homepage structured data is missing {required_type}")
+          if person:
+              for field in ("name", "sameAs", "worksFor", "hasOccupation", "alumniOf", "knowsAbout"):
+                  if not person.get(field):
+                      errors.append(f"Person structured data is missing {field}")
+          else:
+              errors.append("Homepage Person entity was not found")
+
+          try:
+              tree = ET.parse(ROOT / "sitemap.xml")
+              ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+              locations = [node.text for node in tree.findall(".//sm:loc", ns)]
+              if len(locations) != len(set(locations)):
+                  errors.append("Sitemap contains duplicate URLs")
+              missing = REQUIRED_PAGES - set(locations)
+              if missing:
+                  errors.append("Sitemap is missing required pages: " + ", ".join(sorted(missing)))
+              for url in locations:
+                  if not url or not url.startswith(BASE):
+                      errors.append(f"Sitemap contains an unexpected URL: {url}")
+          except (ET.ParseError, OSError) as exc:
+              errors.append(f"Sitemap XML could not be parsed: {exc}")
+
+          robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
+          if "Sitemap: " + BASE + "sitemap.xml" not in robots:
+              errors.append("robots.txt does not reference the canonical sitemap")
+
+          if errors:
+              print("\n".join("ERROR: " + error for error in errors))
+              sys.exit(1)
+          print(f"SEO integrity checks passed: {len(html_files)} HTML files, valid JSON-LD, canonical tags, sitemap and robots.txt.")
+          PY
