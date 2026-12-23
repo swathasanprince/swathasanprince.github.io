@@ -16,107 +16,153 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate structured data, canonicals and sitemap
+      - name: Validate identity graph, page metadata and crawl files
         run: |
           python - <<'PY'
           import json
           import pathlib
+          import re
           import sys
           import xml.etree.ElementTree as ET
+          from datetime import date
           from html.parser import HTMLParser
 
           ROOT = pathlib.Path(".")
           BASE = "https://swathasanprince.github.io/"
-          REQUIRED_PAGES = {
-              BASE,
-              BASE + "his-story.html",
-              BASE + "inner-frontier.html",
-              BASE + "unwritten-chapters.html",
-              BASE + "the-exchange.html",
+          PAGES = {
+              "index.html": BASE,
+              "his-story.html": BASE + "his-story.html",
+              "inner-frontier.html": BASE + "inner-frontier.html",
+              "unwritten-chapters.html": BASE + "unwritten-chapters.html",
+              "the-exchange.html": BASE + "the-exchange.html",
           }
+          ERRORS = []
 
-          class AuditParser(HTMLParser):
+          class PageAudit(HTMLParser):
               def __init__(self):
                   super().__init__()
-                  self.jsonld = []
+                  self.title_parts = []
+                  self.in_title = False
+                  self.meta = {}
                   self.canonicals = []
+                  self.jsonld = []
                   self.in_jsonld = False
-                  self.current_script = []
+                  self.script_parts = []
 
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
-                  if tag.lower() == "link" and "canonical" in attrs.get("rel", "").lower().split():
+                  tag = tag.lower()
+                  if tag == "title":
+                      self.in_title = True
+                  if tag == "meta":
+                      key = attrs.get("name", "").lower()
+                      if key:
+                          self.meta[key] = attrs.get("content", "")
+                  if tag == "link" and "canonical" in attrs.get("rel", "").lower().split():
                       self.canonicals.append(attrs.get("href", ""))
-                  if tag.lower() == "script" and attrs.get("type", "").lower() == "application/ld+json":
+                  if tag == "script" and attrs.get("type", "").lower() == "application/ld+json":
                       self.in_jsonld = True
-                      self.current_script = []
+                      self.script_parts = []
 
               def handle_data(self, data):
+                  if self.in_title:
+                      self.title_parts.append(data)
                   if self.in_jsonld:
-                      self.current_script.append(data)
+                      self.script_parts.append(data)
 
               def handle_endtag(self, tag):
-                  if tag.lower() == "script" and self.in_jsonld:
-                      self.jsonld.append("".join(self.current_script))
+                  tag = tag.lower()
+                  if tag == "title":
+                      self.in_title = False
+                  if tag == "script" and self.in_jsonld:
+                      self.jsonld.append("".join(self.script_parts))
                       self.in_jsonld = False
-                      self.current_script = []
+                      self.script_parts = []
 
-          errors = []
-          html_files = sorted(ROOT.glob("*.html"))
-          for file in html_files:
-              parser = AuditParser()
-              parser.feed(file.read_text(encoding="utf-8"))
-              if file.name in {"index.html", "his-story.html", "inner-frontier.html", "unwritten-chapters.html", "the-exchange.html"}:
-                  if len(parser.canonicals) != 1:
-                      errors.append(f"{file}: expected exactly one canonical URL, found {len(parser.canonicals)}")
-              for index, block in enumerate(parser.jsonld, 1):
+          audits = {}
+          for filename, expected_url in PAGES.items():
+              path = ROOT / filename
+              if not path.is_file():
+                  ERRORS.append(f"Required page is missing: {filename}")
+                  continue
+              audit = PageAudit()
+              audit.feed(path.read_text(encoding="utf-8"))
+              audits[filename] = audit
+              title = "".join(audit.title_parts).strip()
+              if not title:
+                  ERRORS.append(f"{filename}: missing title")
+              if not audit.meta.get("description", "").strip():
+                  ERRORS.append(f"{filename}: missing meta description")
+              if audit.canonicals != [expected_url]:
+                  ERRORS.append(f"{filename}: canonical must be exactly {expected_url}")
+              if audit.meta.get("robots", "").lower().find("noindex") >= 0:
+                  ERRORS.append(f"{filename}: page is marked noindex")
+              if not audit.jsonld:
+                  ERRORS.append(f"{filename}: no structured data block found")
+              for number, block in enumerate(audit.jsonld, 1):
                   try:
                       json.loads(block)
                   except json.JSONDecodeError as exc:
-                      errors.append(f"{file}: JSON-LD block {index} is invalid: {exc}")
+                      ERRORS.append(f"{filename}: JSON-LD block {number} is invalid: {exc}")
 
-          home = AuditParser()
-          home.feed((ROOT / "index.html").read_text(encoding="utf-8"))
-          graph = []
-          if home.jsonld:
+          home = audits.get("index.html")
+          if home and home.jsonld:
               try:
                   data = json.loads(home.jsonld[0])
                   graph = data.get("@graph", [])
-              except Exception:
-                  pass
-          types = {node.get("@type") for node in graph if isinstance(node, dict)}
-          person = next((node for node in graph if isinstance(node, dict) and node.get("@type") == "Person"), None)
-          for required_type in {"WebSite", "ProfilePage", "Person"}:
-              if required_type not in types:
-                  errors.append(f"Homepage structured data is missing {required_type}")
-          if person:
-              for field in ("name", "sameAs", "worksFor", "hasOccupation", "alumniOf", "knowsAbout"):
-                  if not person.get(field):
-                      errors.append(f"Person structured data is missing {field}")
-          else:
-              errors.append("Homepage Person entity was not found")
+                  ids = [node.get("@id") for node in graph if isinstance(node, dict) and node.get("@id")]
+                  if len(ids) != len(set(ids)):
+                      ERRORS.append("Homepage identity graph contains duplicate @id values")
+                  types = {node.get("@type") for node in graph if isinstance(node, dict)}
+                  for required in {"WebSite", "ProfilePage", "Person", "Organization"}:
+                      if required not in types:
+                          ERRORS.append(f"Homepage identity graph is missing {required}")
+                  person = next((n for n in graph if isinstance(n, dict) and n.get("@type") == "Person"), None)
+                  if not person:
+                      ERRORS.append("Homepage Person entity is missing")
+                  else:
+                      for field in ("name", "alternateName", "sameAs", "worksFor", "affiliation", "hasOccupation", "alumniOf", "knowsAbout"):
+                          if not person.get(field):
+                              ERRORS.append(f"Person entity is missing {field}")
+                      if len(person.get("sameAs", [])) != len(set(person.get("sameAs", []))):
+                          ERRORS.append("Person sameAs contains duplicate profile URLs")
+                      for field in ("worksFor", "affiliation"):
+                          ref = person.get(field, {}).get("@id")
+                          if ref and ref not in ids:
+                              ERRORS.append(f"Person {field} reference does not resolve: {ref}")
+              except (ValueError, TypeError) as exc:
+                  ERRORS.append(f"Homepage identity graph could not be checked: {exc}")
 
           try:
               tree = ET.parse(ROOT / "sitemap.xml")
               ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-              locations = [node.text for node in tree.findall(".//sm:loc", ns)]
+              entries = tree.findall(".//sm:url", ns)
+              locations = [entry.findtext("sm:loc", namespaces=ns) for entry in entries]
+              expected = set(PAGES.values())
               if len(locations) != len(set(locations)):
-                  errors.append("Sitemap contains duplicate URLs")
-              missing = REQUIRED_PAGES - set(locations)
-              if missing:
-                  errors.append("Sitemap is missing required pages: " + ", ".join(sorted(missing)))
-              for url in locations:
-                  if not url or not url.startswith(BASE):
-                      errors.append(f"Sitemap contains an unexpected URL: {url}")
+                  ERRORS.append("Sitemap contains duplicate URLs")
+              if set(locations) != expected:
+                  ERRORS.append("Sitemap URLs do not exactly match the five canonical pages")
+              for entry in entries:
+                  lastmod = entry.findtext("sm:lastmod", namespaces=ns)
+                  if lastmod:
+                      try:
+                          date.fromisoformat(lastmod)
+                      except ValueError:
+                          ERRORS.append(f"Sitemap has invalid lastmod date: {lastmod}")
           except (ET.ParseError, OSError) as exc:
-              errors.append(f"Sitemap XML could not be parsed: {exc}")
+              ERRORS.append(f"Sitemap XML could not be parsed: {exc}")
 
-          robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
-          if "Sitemap: " + BASE + "sitemap.xml" not in robots:
-              errors.append("robots.txt does not reference the canonical sitemap")
+          robots_path = ROOT / "robots.txt"
+          if not robots_path.is_file():
+              ERRORS.append("robots.txt is missing")
+          else:
+              robots = robots_path.read_text(encoding="utf-8")
+              if "Sitemap: " + BASE + "sitemap.xml" not in robots:
+                  ERRORS.append("robots.txt does not reference the canonical sitemap")
 
-          if errors:
-              print("\n".join("ERROR: " + error for error in errors))
+          if ERRORS:
+              print("\\n".join("ERROR: " + error for error in ERRORS))
               sys.exit(1)
-          print(f"SEO integrity checks passed: {len(html_files)} HTML files, valid JSON-LD, canonical tags, sitemap and robots.txt.")
+          print(f"SEO integrity checks passed: {len(audits)} canonical pages, valid JSON-LD, linked employer entities, metadata, sitemap and robots.txt.")
           PY
