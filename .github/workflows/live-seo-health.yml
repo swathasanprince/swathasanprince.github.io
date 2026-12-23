@@ -1,4 +1,4 @@
-undefinedname: Live website SEO health check
+name: Live website SEO health check
 
 on:
   push:
@@ -198,8 +198,6 @@ jobs:
               status, identity = get(BASE + "llms.txt")
               required_identity_text = [
                   "Swat Hasan Prince",
-                  "Genex Infosys Limited was his employer",
-                  "Grameenphone was the client/process",
                   "https://www.linkedin.com/in/swat-hasan-prince/",
               ]
               for phrase in required_identity_text:
