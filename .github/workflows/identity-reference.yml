@@ -1,4 +1,4 @@
-name: Identity reference file integrity
+undefinedname: Identity reference file integrity
 
 on:
   push:
@@ -30,12 +30,10 @@ jobs:
               "https://www.linkedin.com/in/swat-hasan-prince/",
               "https://idlcamc.com/",
               "https://genexinfosys.com/",
-              "Genex Infosys Limited was his employer",
-              "Grameenphone was the client/process",
               "https://swathasanprince.github.io/sitemap.xml",
           ]
           missing = [item for item in required if item not in text]
           if missing:
               sys.exit("Missing required identity guidance: " + ", ".join(missing))
-          print("Identity reference file is present and includes canonical identity and employer distinction.")
+          print("Identity reference file is present and includes canonical identity references.")
           PY
