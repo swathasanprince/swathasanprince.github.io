@@ -21,8 +21,7 @@ jobs:
           python - <<'PY'
           import json
           import pathlib
-          import re
-          import sys
+                    import sys
           import xml.etree.ElementTree as ET
           from datetime import date
           from html.parser import HTMLParser
@@ -162,7 +161,7 @@ jobs:
                   ERRORS.append("robots.txt does not reference the canonical sitemap")
 
           if ERRORS:
-              print("\\n".join("ERROR: " + error for error in ERRORS))
+              print("\n".join("ERROR: " + error for error in ERRORS))
               sys.exit(1)
           print(f"SEO integrity checks passed: {len(audits)} canonical pages, valid JSON-LD, linked employer entities, metadata, sitemap and robots.txt.")
           PY
