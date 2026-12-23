@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400;1,700&family=Source+Sans+3:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
 :root{--serif:'Libre Baskerville',Georgia,serif;--sans:'Source Sans 3',Arial,sans-serif}
 html,body{max-width:100%;overflow-x:hidden}
 body{font-family:var(--sans)!important}
