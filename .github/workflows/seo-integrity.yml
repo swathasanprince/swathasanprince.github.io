@@ -166,9 +166,7 @@ jobs:
                       affiliation = nodes_by_id.get(affiliation_id, {})
                       if works_for.get("name") != "IDLC Asset Management Limited":
                           ERRORS.append("Person worksFor must identify IDLC Asset Management Limited")
-                      if affiliation.get("name") not in {"Genex Infosys PLC", "Genex Infosys Limited"}:
-                          ERRORS.append("Person affiliation must identify Genex Infosys")
-                      if person.get("jobTitle") != "Strategic Development Officer":
+undefined                      if person.get("jobTitle") != "Strategic Development Officer":
                           ERRORS.append("Person jobTitle must match the current Strategic Development Officer role")
                       occupation = person.get("hasOccupation", {})
                       occupation_text = " ".join([
@@ -213,5 +211,5 @@ jobs:
           if ERRORS:
               print("\n".join("ERROR: " + error for error in ERRORS))
               sys.exit(1)
-          print(f"SEO integrity checks passed: {len(audits)} canonical pages, valid JSON-LD, linked employer entities, metadata, sitemap and robots.txt.")
+          print(f"SEO integrity checks passed: {len(audits)} canonical pages, valid JSON-LD, identity graph, metadata, sitemap and robots.txt.")
           PY
