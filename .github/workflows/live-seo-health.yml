@@ -12,7 +12,7 @@ jobs:
   live-health:
     runs-on: ubuntu-latest
     steps:
-      - name: Check live canonical pages, sitemap and robots
+      - name: Check live canonical pages, sitemap, robots and identity reference
         run: |
           python - <<'PY'
           import json
@@ -110,8 +110,22 @@ jobs:
           except Exception as exc:
               ERRORS.append(f"Live robots.txt check failed: {exc}")
 
+          try:
+              status, identity = get(BASE + "llms.txt")
+              required_identity_text = [
+                  "Swat Hasan Prince",
+                  "Genex Infosys Limited was his employer",
+                  "Grameenphone was the client/process",
+                  "https://www.linkedin.com/in/swat-hasan-prince/",
+              ]
+              for phrase in required_identity_text:
+                  if phrase not in identity:
+                      ERRORS.append(f"Live llms.txt is missing required identity text: {phrase}")
+          except Exception as exc:
+              ERRORS.append(f"Live llms.txt check failed: {exc}")
+
           if ERRORS:
               print("\\n".join("ERROR: " + item for item in ERRORS))
               sys.exit(1)
-          print("Live SEO health check passed: five canonical pages, JSON-LD, sitemap and robots.txt.")
+          print("Live SEO health check passed: five canonical pages, JSON-LD, sitemap, robots.txt and llms.txt identity reference.")
           PY
