@@ -43,6 +43,7 @@ jobs:
                   self.title_parts = []
                   self.in_title = False
                   self.meta = {}
+                  self.properties = {}
                   self.canonicals = []
                   self.jsonld = []
                   self.in_jsonld = False
@@ -57,6 +58,9 @@ jobs:
                       key = attrs.get("name", "").lower()
                       if key:
                           self.meta[key] = attrs.get("content", "")
+                      prop = attrs.get("property", "").lower()
+                      if prop:
+                          self.properties[prop] = attrs.get("content", "")
                   if tag == "link" and "canonical" in attrs.get("rel", "").lower().split():
                       self.canonicals.append(attrs.get("href", ""))
                   if tag == "script" and attrs.get("type", "").lower() == "application/ld+json":
@@ -96,6 +100,27 @@ jobs:
                   ERRORS.append(f"{filename}: canonical must be exactly {expected_url}")
               if audit.meta.get("robots", "").lower().find("noindex") >= 0:
                   ERRORS.append(f"{filename}: page is marked noindex")
+              description = audit.meta.get("description", "").strip()
+              required_og = ("og:type", "og:url", "og:title", "og:description", "og:site_name", "og:image")
+              required_twitter = ("twitter:card", "twitter:title", "twitter:description", "twitter:image")
+              for key in required_og:
+                  if not audit.properties.get(key, "").strip():
+                      ERRORS.append(f"{filename}: missing Open Graph {key}")
+              for key in required_twitter:
+                  if not audit.meta.get(key, "").strip():
+                      ERRORS.append(f"{filename}: missing {key}")
+              if audit.properties.get("og:url") != expected_url:
+                  ERRORS.append(f"{filename}: Open Graph URL must match canonical URL")
+              if audit.properties.get("og:title") != title:
+                  ERRORS.append(f"{filename}: Open Graph title must match page title")
+              if audit.properties.get("og:description") != description:
+                  ERRORS.append(f"{filename}: Open Graph description must match meta description")
+              if audit.meta.get("twitter:title") != title:
+                  ERRORS.append(f"{filename}: Twitter title must match page title")
+              if audit.meta.get("twitter:description") != description:
+                  ERRORS.append(f"{filename}: Twitter description must match meta description")
+              if audit.properties.get("og:image") != audit.meta.get("twitter:image"):
+                  ERRORS.append(f"{filename}: Open Graph and Twitter images must match")
               if not audit.jsonld:
                   ERRORS.append(f"{filename}: no structured data block found")
               for number, block in enumerate(audit.jsonld, 1):
