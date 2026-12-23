@@ -127,7 +127,7 @@ jobs:
               ERRORS.append(f"Live llms.txt check failed: {exc}")
 
           if ERRORS:
-              print("\\n".join("ERROR: " + item for item in ERRORS))
+              print("\n".join("ERROR: " + item for item in ERRORS))
               sys.exit(1)
           print("Live SEO health check passed: five canonical pages, JSON-LD, sitemap, robots.txt and llms.txt identity reference.")
           PY
