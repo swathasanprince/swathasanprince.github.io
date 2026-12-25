@@ -148,6 +148,10 @@ jobs:
                       for field in ("name", "alternateName", "sameAs", "worksFor", "affiliation", "hasOccupation", "alumniOf", "knowsAbout"):
                           if not person.get(field):
                               ERRORS.append(f"Person entity is missing {field}")
+                      aliases = person.get("alternateName", [])
+                      required_aliases = {"Swat Prince", "Swat Hasan", "Hasan Prince"}
+                      if not required_aliases.issubset(set(aliases if isinstance(aliases, list) else [aliases])):
+                          ERRORS.append("Person alternateName must preserve the three approved name variants")
                       if len(person.get("sameAs", [])) != len(set(person.get("sameAs", []))):
                           ERRORS.append("Person sameAs contains duplicate profile URLs")
                       for field in ("worksFor", "affiliation"):
