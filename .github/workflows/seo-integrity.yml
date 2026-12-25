@@ -149,7 +149,7 @@ jobs:
                           if not person.get(field):
                               ERRORS.append(f"Person entity is missing {field}")
                       aliases = person.get("alternateName", [])
-                      required_aliases = {"Swat Prince", "Swat Hasan", "Hasan Prince"}
+                      required_aliases = {"Swat Prince", "Swat Hasan", "Hasan Prince", "Swat", "Prince"}
                       if not required_aliases.issubset(set(aliases if isinstance(aliases, list) else [aliases])):
                           ERRORS.append("Person alternateName must preserve the three approved name variants")
                       if len(person.get("sameAs", [])) != len(set(person.get("sameAs", []))):
