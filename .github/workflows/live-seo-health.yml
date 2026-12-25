@@ -150,7 +150,7 @@ jobs:
                   if person.get("name") != "Swat Hasan Prince":
                       ERRORS.append("Homepage Person name is incorrect")
                   aliases = person.get("alternateName", [])
-                  required_aliases = {"Swat Prince", "Swat Hasan", "Hasan Prince"}
+                  required_aliases = {"Swat Prince", "Swat Hasan", "Hasan Prince", "Swat", "Prince"}
                   if not required_aliases.issubset(set(aliases if isinstance(aliases, list) else [aliases])):
                       ERRORS.append("Homepage Person alternateName is missing an approved name variant")
                   if person.get("jobTitle") != "Strategic Development Officer":
