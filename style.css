@@ -405,3 +405,11 @@ h1,h2,h3,.brand,.pull,.chapter h3,.page-next strong{overflow-wrap:normal;word-br
   .story-scene{padding:25px 22px!important;margin:42px 0!important}
   .story-scene p{font-size:21px!important;line-height:1.5!important}
 }
+
+
+/* Distinct chapter numerals: make Roman numerals unmistakable at small sizes. */
+.eyebrow .chapter-roman,.page-next .chapter-roman{display:inline-grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border:1px solid currentColor;border-radius:50%;font:700 19px/1 Georgia,'Times New Roman',serif;letter-spacing:0;color:var(--copper);}
+.eyebrow .chapter-label{display:inline;}
+.num{display:flex;align-items:center;gap:9px;}
+.num .chapter-roman{display:inline-grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border:1px solid currentColor;border-radius:50%;font:700 17px/1 Georgia,'Times New Roman',serif;letter-spacing:0;opacity:1;}
+.page-next .chapter-roman{width:34px;height:34px;flex-basis:34px;font-size:21px;}
